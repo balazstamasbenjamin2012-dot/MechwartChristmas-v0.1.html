@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="hu" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mechwart Mikulás 2026 | Debrecen</title>
+    <!-- Tailwind CSS betöltése -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter és JetBrains Mono a tech/kódolós hangulathoz -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome ikonok -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        mechwart: {
+                            dark: '#07130e',      // Mély fenyőzöld-fekete alap
+                            card: '#0d2219',      // Kártya háttér
+                            red: '#dc2626',       // Mikulás piros
+                            neonRed: '#ff2a55',   // Cyber piros
+                            gold: '#f59e0b',      // Ünnepi arany
+                            cyan: '#06b6d4',      // Informatikai cián
+                            green: '#10b981',     // Mátrix / fenyő zöld
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 20s linear infinite',
+                        'spin-reverse': 'spin 25s linear infinite reverse',
+                        'pulse-glow': 'pulseGlow 3s infinite alternate',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%': { boxShadow: '0 0 10px rgba(220, 38, 38, 0.4), 0 0 20px rgba(245, 158, 11, 0.2)' },
+                            '100%': { boxShadow: '0 0 20px rgba(220, 38, 38, 0.8), 0 0 35px rgba(245, 158, 11, 0.5)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Egyedi háttér áramkör mintázattal */
+        body {
+            background-color: #07130e;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(220, 38, 38, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08), transparent 25%),
+                linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Üveghatású kártyák (Glassmorphism) */
+        .cyber-card {
+            background: rgba(13, 34, 25, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .cyber-card:hover {
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        /* Neon szöveg effektek */
+        .text-glow-red {
+            text-shadow: 0 0 15px rgba(255, 42, 85, 0.7);
+        }
+        .text-glow-gold {
+            text-shadow: 0 0 15px rgba(245, 158, 11, 0.7);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 12px rgba(6, 182, 212, 0.7);
+        }
+
+        /* Hóesés Canvas réteg */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Egyedi görgetősáv */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07130e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #dc2626;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-mechwart-red selection:text-white relative">
+
+    <!-- Hulló hópehely animáció réteg -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Lebegő Navigációs Sáv -->
+    <nav class="sticky top-0 z-40 bg-mechwart-dark/90 backdrop-blur-md border-b border-mechwart-gold/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logó / Iskola név -->
+                <div class="flex items-center gap-3">
+                    <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-mechwart-red to-amber-600 text-white shadow-lg">
+                        <i class="fa-solid fa-gear animate-spin-slow text-lg"></i>
+                        <i class="fa-solid fa-hat-wizard text-xs absolute -top-1 -right-1 text-amber-300"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-wider text-white block leading-none">MECHWART</span>
+                        <span class="font-mono text-[10px] text-mechwart-gold tracking-widest uppercase">Mikulás_OS v2.6</span>
+                    </div>
+                </div>
+
+                <!-- Asztali menüpontok -->
+                <div class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                    <a href="#program" class="text-gray-300 hover:text-mechwart-gold transition-colors">Programterv</a>
+                    <a href="#kviz" class="text-gray-300 hover:text-mechwart-cyan transition-colors">Jó vagy Rossz? Kvíz</a>
+                    <a href="#uzeno" class="text-gray-300 hover:text-mechwart-neonRed transition-colors">Csoki & Virgács Küldő</a>
+                </div>
+
+                <!-- Hóesés kapcsoló és mobil menü gomb -->
+                <div class="flex items-center gap-3">
+                    <button id="toggleSnowBtn" onclick="toggleSnow()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-mechwart-card border border-mechwart-cyan/40 text-xs font-mono text-mechwart-cyan hover:bg-mechwart-cyan/10 transition-all cursor-pointer" title="Hóesés ki/be kapcsolása">
+                        <i class="fa-regular fa-snowflake"></i>
+                        <span id="snowStatusText" class="hidden sm:inline">Hóesés: BE</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dekoratív háttér fogaskerekek -->
+    <div class="fixed -left-24 top-1/4 text-mechwart-green/5 pointer-events-none z-0 hidden lg:block">
+        <i class="fa-solid fa-gear text-[300px] animate-spin-slow"></i>
+    </div>
+    <div class="fixed -right-24 bottom-10 text-mechwart-red/5 pointer-events-none z-0 hidden lg:block">
+        <i class="fa-solid fa-gears text-[280px] animate-spin-reverse"></i>
+    </div>
+
+    <!-- FŐ SZEKCIÓ (HERO) & VISSZASZÁMLÁLÓ -->
+    <header class="relative pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center z-10">
+        <!-- Debrecen badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-mechwart-red/15 border border-mechwart-red/40 text-mechwart-gold text-xs sm:text-sm font-mono mb-6">
+            <span class="w-2 h-2 rounded-full bg-mechwart-neonRed animate-ping"></span>
+            <span>DEBRECEN // SZÉCHENYI UTCA 58.</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white mb-4">
+            <span class="block text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-400">MECHWART</span>
+            <span class="block text-transparent bg-clip-text bg-gradient-to-r from-mechwart-neonRed via-mechwart-red to-mechwart-gold text-glow-red mt-1">
+                MIKULÁS NAP 2026
+            </span>
+        </h1>
+
+        <p class="max-w-2xl mx-auto text-base sm:text-lg text-gray-300 mb-10 font-light">
+            Ahol a <span class="text-mechwart-cyan font-mono font-semibold">&lt;kód/&gt;</span> lefordul, a <span class="text-mechwart-gold font-semibold">fogaskerekek</span> olajozottan forognak, és a DÖK Mikulás idén is házhoz (vagyis tanteremhez) viszi a szaloncukrot!
+        </p>
+
+        <!-- Visszaszámláló Konténer -->
+        <div class="max-w-3xl mx-auto cyber-card rounded-3xl p-6 sm:p-8 animate-pulse-glow">
+            <div class="flex items-center justify-center gap-2 text-xs font-mono text-mechwart-cyan uppercase tracking-widest mb-4">
+                <i class="fa-solid fa-microchip"></i>
+                <span id="countdownTitle">Visszaszámlálás December 6-ig (Mikulás érkezéséig)</span>
+            </div>
+
+            <div id="countdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-6">
+                <!-- Napok -->
+                <div class="bg-mechwart-dark/80 border border-mechwart-red/30 rounded-2xl p-4">
+                    <div id="days" class="text-3xl sm:text-5xl font-black font-mono text-white text-glow-red">00</div>
+                    <div class="text-xs sm:text-sm text-gray-400 uppercase tracking-wider mt-1 font-semibold">Nap</div>
+                </div>
+                <!-- Órák -->
+                <div class="bg-mechwart-dark/80 border border-mechwart-gold/30 rounded-2xl p-4">
+                    <div id="hours" class="text-3xl sm:text-5xl font-black font-mono text-mechwart-gold text-glow-gold">00</div>
+                    <div class="text-xs sm:text-sm text-gray-400 uppercase tracking-wider mt-1 font-semibold">Óra</div>
+                </div>
+                <!-- Percek -->
+                <div class="bg-mechwart-dark/80 border border-mechwart-cyan/30 rounded-2xl p-4">
+                    <div id="minutes" class="text-3xl sm:text-5xl font-black font-mono text-mechwart-cyan text-glow-cyan">00</div>
+                    <div class="text-xs sm:text-sm text-gray-400 uppercase tracking-wider mt-1 font-semibold">Perc</div>
+                </div>
+                <!-- Másodpercek -->
+                <div class="bg-mechwart-dark/80 border border-mechwart-green/30 rounded-2xl p-4">
+                    <div id="seconds" class="text-3xl sm:text-5xl font-black font-mono text-mechwart-green">00</div>
+                    <div class="text-xs sm:text-sm text-gray-400 uppercase tracking-wider mt-1 font-semibold">Másodperc</div>
+                </div>
+            </div>
+            
+            <!-- Üzenet ha eljött a nap -->
+            <div id="santaArrivedMsg" class="hidden py-4 text-2xl sm:text-3xl font-bold text-mechwart-gold text-glow-gold">
+                🎅 MEGÉRKEZETT A MECHWART MIKULÁS! Boldog Mikulás-napot mindenkinek! 🎄
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. PROGRAMTERV SZEKCIÓ -->
+    <section id="program" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
+        <div class="text-center mb-12">
+            <span class="font-mono text-xs text-mechwart-gold uppercase tracking-widest bg-mechwart-gold/10 px-3 py-1 rounded-full border border-mechwart-gold/30">
+                // NAPI_ÜTEMTERV.EXE
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3">Iskolai Mikulás Programterv</h2>
+            <p class="text-gray-400 mt-2 max-w-xl mx-auto text-sm sm:text-base">Készülj fel az egész napos ünnepi hangulatra a Széchenyi utcai épületben és a műhelyekben!</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- 1. Program -->
+            <div class="cyber-card rounded-2xl p-6 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-mechwart-red/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                <div class="inline-flex items-center gap-2 text-mechwart-neonRed font-mono font-bold text-sm mb-3">
+                    <i class="fa-regular fa-clock"></i> 07:15 - 07:55
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-mechwart-red/20 border border-mechwart-red/40 flex items-center justify-center text-2xl mb-4">
+                    🍬
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Reggeli Szaloncukor-osztás</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    A DÖK manói és a Mikulás már a portánál várnak! Minden pontosan érkező diák és tanár kap egy édes löketet az első óra előtt.
+                </p>
+            </div>
+
+            <!-- 2. Program -->
+            <div class="cyber-card rounded-2xl p-6 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-mechwart-gold/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                <div class="inline-flex items-center gap-2 text-mechwart-gold font-mono font-bold text-sm mb-3">
+                    <i class="fa-regular fa-clock"></i> Egész nap
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-mechwart-gold/20 border border-mechwart-gold/40 flex items-center justify-center text-2xl mb-4">
+                    🧥
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Csúnya Pulcsis Verseny</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    Vedd fel a legvadabb, világítós, rénszarvasos vagy bináris karácsonyfás pulóvered! A legkreatívabb osztály különdíjat nyer.
+                </p>
+            </div>
+
+            <!-- 3. Program -->
+            <div class="cyber-card rounded-2xl p-6 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-mechwart-cyan/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                <div class="inline-flex items-center gap-2 text-mechwart-cyan font-mono font-bold text-sm mb-3">
+                    <i class="fa-regular fa-clock"></i> 09:30 - 12:30
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-mechwart-cyan/20 border border-mechwart-cyan/40 flex items-center justify-center text-2xl mb-4">
+                    🎅
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">DÖK Mikulás Tantermi Körút</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    A Mikulás és krampuszai végigjárják a tantermeket és a gépészeti műhelyeket. Vajon ki kap csokit, és ki kap virgácsot?
+                </p>
+            </div>
+
+            <!-- 4. Program -->
+            <div class="cyber-card rounded-2xl p-6 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-mechwart-green/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                <div class="inline-flex items-center gap-2 text-mechwart-green font-mono font-bold text-sm mb-3">
+                    <i class="fa-regular fa-clock"></i> Minden szünetben
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-mechwart-green/20 border border-mechwart-green/40 flex items-center justify-center text-2xl mb-4">
+                    🎧
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Iskolarádió: Cyber-Xmas</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    A szünetekben az iskolarádióból a legjobb karácsonyi klasszikusok és modern synthwave-ünnepi remixek szólnak, kívánságműsorral!
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. INTERAKTÍV KVÍZ SZEKCIÓ: JÓ VAGY ROSSZ MECHWARTOS? -->
+    <section id="kviz" class="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto relative z-10">
+        <div class="cyber-card rounded-3xl p-6 sm:p-10 border-mechwart-cyan/30">
+            <div class="text-center mb-8">
+                <span class="font-mono text-xs text-mechwart-cyan uppercase tracking-widest bg-mechwart-cyan/10 px-3 py-1 rounded-full border border-mechwart-cyan/30">
+                    &lt;DIAGNOSZTIKA // GÉPÉSZ & INFÓS KIADÁS&gt;
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-3">Jó vagy Rossz Mechwartos Voltál?</h2>
+                <p class="text-gray-400 mt-2 text-sm sm:text-base">Válaszolj őszintén az 5 kérdésre, és a Mikulás algoritmusa kiszámolja, mi kerül a bakancsodba!</p>
+            </div>
+
+            <!-- Kvíz konténer -->
+            <div id="quizContainer">
+                <!-- Kérdés fejléc és folyamatjelző -->
+                <div class="flex justify-between items-center text-xs font-mono text-gray-400 mb-2">
+                    <span id="questionCounter">Kérdés: 1 / 5</span>
+                    <span id="quizTag" class="text-mechwart-gold">Rendszerellenőrzés...</span>
+                </div>
+                <div class="w-full bg-mechwart-dark rounded-full h-2 mb-6 overflow-hidden border border-gray-800">
+                    <div id="quizProgress" class="bg-gradient-to-r from-mechwart-red to-mechwart-gold h-2 rounded-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+
+                <!-- Aktuális kérdés -->
+                <div id="questionBox" class="bg-mechwart-dark/70 border border-gray-800 rounded-2xl p-6 mb-6">
+                    <h3 id="questionText" class="text-lg sm:text-xl font-bold text-white mb-6">Betöltés...</h3>
+                    <div id="optionsContainer" class="space-y-3">
+                        <!-- Opciók ide kerülnek JS-ből -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kvíz Eredmény (alapból rejtett) -->
+            <div id="quizResult" class="hidden text-center py-6">
+                <div id="resultBadge" class="w-24 h-24 mx-auto rounded-full flex items-center justify-center text-5xl mb-4 shadow-xl border-2">
+                    🎁
+                </div>
+                <div class="font-mono text-xs text-mechwart-cyan uppercase tracking-widest mb-1">ELEMZÉS BEFEJEZVE</div>
+                <h3 id="resultTitle" class="text-2xl sm:text-3xl font-black text-white mb-3">Eredmény címe</h3>
+                <p id="resultDescription" class="text-gray-300 max-w-lg mx-auto mb-6 text-sm sm:text-base leading-relaxed">
+                    Eredmény leírása...
+                </p>
+                <div class="inline-block bg-mechwart-dark border border-mechwart-gold/40 rounded-xl px-5 py-3 mb-6">
+                    <span class="text-xs text-gray-400 block font-mono">HIVATALOS MIKULÁS JUTALMAD:</span>
+                    <span id="resultReward" class="text-lg font-bold text-mechwart-gold">Arany fokozatú Szaloncukor</span>
+                </div>
+                <div>
+                    <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-mechwart-card hover:bg-mechwart-red/20 border border-mechwart-red text-white font-semibold transition-all cursor-pointer">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Teszt újrakezdése
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. INTERAKTÍV ÜZENŐFAL & VIRGÁCS/CSOKI KÜLDŐ -->
+    <section id="uzeno" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
+        <div class="text-center mb-12">
+            <span class="font-mono text-xs text-mechwart-neonRed uppercase tracking-widest bg-mechwart-red/10 px-3 py-1 rounded-full border border-mechwart-red/30">
+                // MECHWART_POSTA_TERMINÁL
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3">Virtuális Csoki & Virgács Küldő</h2>
+            <p class="text-gray-400 mt-2 max-w-2xl mx-auto text-sm sm:text-base">
+                Küldj ünnepi üzenetet osztálytársadnak, kedvenc tanárodnak vagy az iskolai Mikulásnak! Válassz mellé virtuális ajándékot is.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Bal oldal: Üzenetküldő Űrlap (5 oszlop) -->
+            <div class="lg:col-span-5 cyber-card rounded-3xl p-6 sm:p-8">
+                <h3 class="text-xl font-bold text-white mb-5 flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-mechwart-gold"></i> Új üzenet írása
+                </h3>
+
+                <form id="wishForm" onsubmit="handleWishSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-mono text-gray-300 uppercase mb-1.5">Kinek küldöd? (Név / Osztály / Tanár)</label>
+                        <input type="text" id="recipientInput" required placeholder="pl. 11.C osztálynak, vagy Kovács Tanár Úrnak" 
+                            class="w-full px-4 py-3 rounded-xl bg-mechwart-dark border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-mechwart-gold transition-colors text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono text-gray-300 uppercase mb-1.5">Ki küldi? (Opcionális / Jelige)</label>
+                        <input type="text" id="senderInput" placeholder="pl. Egy titkos infós / 10.A-s krampusz" 
+                            class="w-full px-4 py-3 rounded-xl bg-mechwart-dark border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-mechwart-gold transition-colors text-sm">
+                    </div>
+
+                    <!-- Ajándék választó (Csoki vs Virgács vs Speciális) -->
+                    <div>
+                        <label class="block text-xs font-mono text-gray-300 uppercase mb-2">Mit mellékelsz hozzá?</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="giftType" value="csoki" checked class="peer sr-only">
+                                <div class="p-3 rounded-xl bg-mechwart-dark border border-gray-700 peer-checked:border-mechwart-gold peer-checked:bg-mechwart-gold/15 text-center transition-all">
+                                    <div class="text-2xl mb-1">🍫</div>
+                                    <div class="text-xs font-bold text-white">Csoki</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="giftType" value="virgacs" class="peer sr-only">
+                                <div class="p-3 rounded-xl bg-mechwart-dark border border-gray-700 peer-checked:border-mechwart-neonRed peer-checked:bg-mechwart-red/15 text-center transition-all">
+                                    <div class="text-2xl mb-1">🌿</div>
+                                    <div class="text-xs font-bold text-white">Virgács</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="giftType" value="otos" class="peer sr-only">
+                                <div class="p-3 rounded-xl bg-mechwart-dark border border-gray-700 peer-checked:border-mechwart-cyan peer-checked:bg-mechwart-cyan/15 text-center transition-all">
+                                    <div class="text-2xl mb-1">💯</div>
+                                    <div class="text-xs font-bold text-white">Jeles (5)</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono text-gray-300 uppercase mb-1.5">Üzeneted / Kívánságod</label>
+                        <textarea id="messageInput" rows="3" required placeholder="Írd ide az üzeneted..." 
+                            class="w-full px-4 py-3 rounded-xl bg-mechwart-dark border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-mechwart-gold transition-colors text-sm"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-mechwart-red to-amber-600 hover:from-mechwart-neonRed hover:to-mechwart-gold text-white font-bold shadow-lg shadow-mechwart-red/30 transition-all transform active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-sleigh"></i> Küldés a Mikulás-falra
+                    </button>
+                </form>
+
+                <!-- Visszajelző üzenet -->
+                <div id="formToast" class="hidden mt-4 p-3 rounded-xl bg-mechwart-green/20 border border-mechwart-green text-mechwart-green text-xs font-mono text-center">
+                    ✅ Sikeresen továbbítva a Mikulás szerverére!
+                </div>
+            </div>
+
+            <!-- Jobb oldal: Élő Üzenőfal (7 oszlop) -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-mechwart-green animate-pulse"></span>
+                        Legfrissebb Mechwartos Üzenetek
+                    </h3>
+                    <!-- Szűrő gombok -->
+                    <div class="flex gap-1.5 text-xs font-mono">
+                        <button onclick="filterMessages('all')" class="filter-btn active px-3 py-1 rounded-lg bg-mechwart-gold text-mechwart-dark font-bold cursor-pointer">Mind</button>
+                        <button onclick="filterMessages('csoki')" class="filter-btn px-3 py-1 rounded-lg bg-mechwart-card text-gray-300 hover:text-white border border-gray-700 cursor-pointer">🍫 Csokik</button>
+                        <button onclick="filterMessages('virgacs')" class="filter-btn px-3 py-1 rounded-lg bg-mechwart-card text-gray-300 hover:text-white border border-gray-700 cursor-pointer">🌿 Virgácsok</button>
+                    </div>
+                </div>
+
+                <!-- Üzenetek listája -->
+                <div id="messagesList" class="space-y-4 max-h-[560px] overflow-y-auto pr-2">
+                    <!-- Ide töltődnek be az üzenetek JavaScriptből -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LÁBLÉC -->
+    <footer class="border-t border-mechwart-gold/20 bg-mechwart-dark/90 mt-16 py-10 px-4 text-center relative z-10">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex items-center justify-center gap-2 text-mechwart-gold font-bold text-lg mb-2">
+                <i class="fa-solid fa-gear"></i>
+                <span>DSZC Mechwart András Gépipari és Informatikai Technikum</span>
+            </div>
+            <p class="text-gray-400 text-xs sm:text-sm mb-4">
+                4025 Debrecen, Széchenyi utca 58. • Készült a Mechwartos diákok és tanárok számára ünnepi szeretettel.
+            </p>
+            <div class="font-mono text-xs text-gray-500">
+                <span class="text-mechwart-cyan">System.out.println(</span><span class="text-mechwart-gold">"Boldog Mikulást, Mechwart!"</span><span class="text-mechwart-cyan">);</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIKA -->
+    <script>
+        /* =========================================================
+           1. VISSZASZÁMLÁLÓ DECEMBER 6-IG
+           ========================================================= */
+        function updateCountdown() {
+            const now = new Date();
+            let currentYear = now.getFullYear();
+            
+            // December 6. 00:00:00 (hónapok 0-tól indexelődnek, tehát 11 = december)
+            let targetDate = new Date(currentYear, 11, 6, 0, 0, 0);
+            const endOfSantaDay = new Date(currentYear, 11, 6, 23, 59, 59);
+
+            // Ha már elmúlt december 6., a következő évre számolunk
+            if (now > endOfSantaDay) {
+                targetDate = new Date(currentYear + 1, 11, 6, 0, 0, 0);
+            }
+
+            // Ha éppen december 6. van
+            if (now >= targetDate && now <= endOfSantaDay) {
+                document.getElementById('countdownGrid').classList.add('hidden');
+                document.getElementById('countdownTitle').innerText = "STÁTUSZ: AKTÍV ÜNNEPNAP";
+                document.getElementById('santaArrivedMsg').classList.remove('hidden');
+                return;
+            }
+
+            const diff = targetDate - now;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('days').innerText = String(days).padStart(2, '0');
+            document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /* =========================================================
+           2. NAPI MECHWARTOS MIKULÁS KVÍZ
+           ========================================================= */
+        const quizQuestions = [
+            {
+                tag: "PONTOS_ÉRKEZÉS.SYS",
+                question: "Hogyan érkezel reggel a Széchenyi utcai épületbe az első órára?",
+                options: [
+                    { text: "Már 7:30-kor bent vagyok, átnézem a jegyzeteket.", points: 3 },
+                    { text: "Pontban 7:59-kor esek be a kapun, de még becsengetés előtt.", points: 2 },
+                    { text: "A DKV-ra fogom a késést, pedig csak nyomtam még egy szundit.", points: 0 }
+                ]
+            },
+            {
+                tag: "COMPILER_CHECK // INFÓ",
+                question: "Mi történik, amikor lefuttatod a programodat vagy kiszámolod a műszaki rajz tűrését?",
+                options: [
+                    { text: "Elsőre lefordul 0 hibával (ez biztos karácsonyi csoda!).", points: 3 },
+                    { text: "Hiányzott egy pontosvessző vagy egy tizedesvessző, de 2 perc alatt javítom.", points: 2 },
+                    { text: "StackOverflow / ChatGPT nélkül már a nevemet sem írom le.", points: 1 }
+                ]
+            },
+            {
+                tag: "MŰHELY_&_LABOR_REND",
+                question: "Hogyan viselkedsz a gépészeti műhelyben vagy a szaktantermi gépeknél?",
+                options: [
+                    { text: "Betartom a munkavédelmet, és rendet hagyok magam után.", points: 3 },
+                    { text: "Néha véletlenül átállítom a háttérképet az osztálytársam gépén.", points: 1 },
+                    { text: "A szünetben is titokban LAN-partit szervezek.", points: 0 }
+                ]
+            },
+            {
+                tag: "DOLGOZAT_PROTOKOLL",
+                question: "Készülés egy keményebb szakmai vagy matek dolgozatra:",
+                options: [
+                    { text: "Már napokkal előtte gyakorlok, segítek az osztálytársaimnak is.", points: 3 },
+                    { text: "A dolgozat előtti 10 perces szünetben pörgetem át a füzetet.", points: 2 },
+                    { text: "Bízom a Mikulás jóindulatában és a tippelési képességemben.", points: 0 }
+                ]
+            },
+            {
+                tag: "ÜNNEPI_HANGULAT",
+                question: "Mit viselsz december 6-án az iskolában?",
+                options: [
+                    { text: "Mikulássapkát vagy egy brutálisan jó csúnya karácsonyi pulcsit!", points: 3 },
+                    { text: "Legalább egy piros zoknit vagy ünnepi kitűzőt felvettem.", points: 2 },
+                    { text: "Szokásos fekete pulcsi, de lélekben ünneplek.", points: 1 }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let totalScore = 0;
+
+        function renderQuestion() {
+            const q = quizQuestions[currentQuestionIndex];
+            document.getElementById('questionCounter').innerText = `Kérdés: ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('quizTag').innerText = q.tag;
+            document.getElementById('quizProgress').style.width = `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('questionText').innerText = q.question;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-mechwart-card hover:bg-mechwart-cyan/15 border border-gray-700 hover:border-mechwart-cyan text-gray-200 hover:text-white transition-all flex items-center justify-between group cursor-pointer";
+                btn.innerHTML = `
+                    <span class="text-sm sm:text-base font-medium">${opt.text}</span>
+                    <i class="fa-solid fa-chevron-right text-gray-600 group-hover:text-mechwart-cyan transition-colors"></i>
+                `;
+                btn.onclick = () => handleAnswer(opt.points);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(points) {
+            totalScore += points;
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < quizQuestions.length) {
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quizContainer').classList.add('hidden');
+            const resultDiv = document.getElementById('quizResult');
+            resultDiv.classList.remove('hidden');
+
+            const badge = document.getElementById('resultBadge');
+            const title = document.getElementById('resultTitle');
+            const desc = document.getElementById('resultDescription');
+            const reward = document.getElementById('resultReward');
+
+            if (totalScore >= 12) {
+                badge.innerText = "🎅";
+                badge.className = "w-24 h-24 mx-auto rounded-full flex items-center justify-center text-5xl mb-4 shadow-xl border-2 border-mechwart-gold bg-mechwart-gold/20";
+                title.innerText = "Mintadiák & A Mikulás Kedvence!";
+                title.className = "text-2xl sm:text-3xl font-black text-mechwart-gold mb-3";
+                desc.innerText = "Lenyűgöző! A kódod hiba nélkül fut, a műhelyben példás a rend, és még ünnepi hangulatban is vagy. A Mechwart Mikulás külön kiemelt a nagykönyvében!";
+                reward.innerText = "🍫 Dupla adag prémium csokimikulás + 1 hibátlan fordítás!";
+            } else if (totalScore >= 7) {
+                badge.innerText = "🎄";
+                badge.className = "w-24 h-24 mx-auto rounded-full flex items-center justify-center text-5xl mb-4 shadow-xl border-2 border-mechwart-cyan bg-mechwart-cyan/20";
+                title.innerText = "Tisztes Mechwartos Szint!";
+                title.className = "text-2xl sm:text-3xl font-black text-mechwart-cyan mb-3";
+                desc.innerText = "Voltak kisebb döccenők (egy-két reggeli sprint a Széchenyi utcán vagy egy elfelejtett pontosvessző), de alapvetően jó gyerek voltál idén!";
+                reward.innerText = "🍬 Egy nagy marék szaloncukor (és egy pici figyelmeztető virgács).";
+            } else {
+                badge.innerText = "😈";
+                badge.className = "w-24 h-24 mx-auto rounded-full flex items-center justify-center text-5xl mb-4 shadow-xl border-2 border-mechwart-neonRed bg-mechwart-red/20";
+                title.innerText = "Hoppá! Krampusz Riadó!";
+                title.className = "text-2xl sm:text-3xl font-black text-mechwart-neonRed mb-3";
+                desc.innerText = "Úgy tűnik, idén kicsit túl sokat aludtál el reggelente, és a szorgalom helyett a szerencsére bíztad magad. De ne aggódj, a Mikulás ad még esélyt a félév végéig!";
+                reward.innerText = "🌿 Aranyozott Cyber-Virgács (de vigasztalásképp 1 szem szaloncukor).";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            totalScore = 0;
+            document.getElementById('quizResult').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // Kvíz inicializálása
+        renderQuestion();
+
+        /* =========================================================
+           3. VIRTUÁLIS CSOKI / VIRGÁCS KÜLDŐ ÉS ÜZENŐFAL
+           ========================================================= */
+        // Kezdeti minta üzenetek a Mechwartos hangulathoz
+        let messagesData = [
+            {
+                id: 1,
+                recipient: "Az összes infós és gépész osztálynak",
+                sender: "DÖK Mikulás 🎅",
+                gift: "csoki",
+                text: "Mindenkinek sikeres félévzárást, kevés hiányzást és sok szaloncukrot kívánunk mára! Találkozunk a folyosón!",
+                time: "Ma, 07:45"
+            },
+            {
+                id: 2,
+                recipient: "12.B osztály",
+                sender: "Egy titkos osztálytárs",
+                gift: "otos",
+                text: "Kitartást az érettségihez és a szakmai vizsgákhoz srácok, megcsináljuk! Boldog Mikulást!",
+                time: "Ma, 08:15"
+            },
+            {
+                id: 3,
+                recipient: "Peti (10.A)",
+                sender: "A Krampuszok",
+                gift: "virgacs",
+                text: "Amiért ma reggel megint lekésted az első órát, itt egy digitális virgács! Holnap hozzál kávét!",
+                time: "Ma, 08:50"
+            },
+            {
+                id: 4,
+                recipient: "Minden Mechwartos Tanárnak",
+                sender: "11.D osztály",
+                gift: "csoki",
+                text: "Köszönjük az egész éves türelmet és segítséget! Kellemes ünnepi készülődést kívánunk!",
+                time: "Ma, 09:30"
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        function getGiftBadge(gift) {
+            if (gift === 'csoki') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-mechwart-gold/20 text-mechwart-gold border border-mechwart-gold/40">🍫 Csoki küldve</span>`;
+            } else if (gift === 'virgacs') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-mechwart-red/20 text-mechwart-neonRed border border-mechwart-red/40">🌿 Virgács küldve</span>`;
+            } else {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-mechwart-cyan/20 text-mechwart-cyan border border-mechwart-cyan/40">💯 Jeles (5) küldve</span>`;
+            }
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderMessages() {
+            const listContainer = document.getElementById('messagesList');
+            listContainer.innerHTML = '';
+
+            const filtered = currentFilter === 'all' 
+                ? messagesData 
+                : messagesData.filter(m => m.gift === currentFilter);
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `<div class="cyber-card rounded-2xl p-6 text-center text-gray-400 text-sm">Még nincs ilyen típusú üzenet. Küldj te elsőként!</div>`;
+                return;
+            }
+
+            filtered.forEach(msg => {
+                const card = document.createElement('div');
+                card.className = "cyber-card rounded-2xl p-5 transition-all hover:translate-x-1";
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="text-sm font-bold text-white">
+                            <span class="text-gray-400 font-normal">Címzett:</span> <span class="text-mechwart-gold">${escapeHTML(msg.recipient)}</span>
+                        </div>
+                        ${getGiftBadge(msg.gift)}
+                    </div>
+                    <p class="text-gray-200 text-sm sm:text-base leading-relaxed my-3 bg-mechwart-dark/50 p-3 rounded-xl border border-gray-800/80">
+                        "${escapeHTML(msg.text)}"
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-mono text-gray-400">
+                        <span>Küldő: <span class="text-mechwart-cyan">${escapeHTML(msg.sender)}</span></span>
+                        <span>${escapeHTML(msg.time)}</span>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function handleWishSubmit(e) {
+            e.preventDefault();
+
+            const recipient = document.getElementById('recipientInput').value.trim();
+            const senderInput = document.getElementById('senderInput').value.trim();
+            const sender = senderInput ? senderInput : "Titkos Mechwartos Manó";
+            const message = document.getElementById('messageInput').value.trim();
+            const gift = document.querySelector('input[name="giftType"]:checked').value;
+
+            if (!recipient || !message) return;
+
+            const now = new Date();
+            const timeStr = `Most (${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')})`;
+
+            const newMsg = {
+                id: Date.now(),
+                recipient: recipient,
+                sender: sender,
+                gift: gift,
+                text: message,
+                time: timeStr
+            };
+
+            // Hozzáadás a lista elejére
+            messagesData.unshift(newMsg);
+            
+            // Visszaállítjuk a szűrőt 'all'-ra, hogy biztosan látszódjon az új üzenet
+            filterMessages('all');
+
+            // Űrlap ürítése
+            document.getElementById('wishForm').reset();
+
+            // Visszajelző üzenet megjelenítése
+            const toast = document.getElementById('formToast');
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        function filterMessages(type) {
+            currentFilter = type;
+            
+            // Gombok stílusának frissítése
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-3 py-1 rounded-lg bg-mechwart-card text-gray-300 hover:text-white border border-gray-700 cursor-pointer";
+            });
+            
+            // Aktív gomb kiemelése
+            const buttons = document.querySelectorAll('.filter-btn');
+            if (type === 'all') buttons[0].className = "filter-btn active px-3 py-1 rounded-lg bg-mechwart-gold text-mechwart-dark font-bold cursor-pointer";
+            if (type === 'csoki') buttons[1].className = "filter-btn active px-3 py-1 rounded-lg bg-mechwart-gold text-mechwart-dark font-bold cursor-pointer";
+            if (type === 'virgacs') buttons[2].className = "filter-btn active px-3 py-1 rounded-lg bg-mechwart-gold text-mechwart-dark font-bold cursor-pointer";
+
+            renderMessages();
+        }
+
+        // Kezdeti üzenetek megjelenítése
+        renderMessages();
+
+        /* =========================================================
+           4. HULLÓ HÓPEHELY ANIMÁCIÓ (CANVAS)
+           ========================================================= */
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let isSnowing = true;
+        let snowflakes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createSnowflakes() {
+            const count = window.innerWidth < 768 ? 45 : 90; // Mobilon kevesebb a jobb teljesítményért
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 3 + 1.2,
+                    speedY: Math.random() * 1.2 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    opacity: Math.random() * 0.6 + 0.2,
+                    // Néhány hópehely halvány cián vagy arany árnyalatú a tech hangulatért
+                    color: Math.random() > 0.85 ? 'rgba(6, 182, 212, ' : 'rgba(255, 255, 255, '
+                });
+            }
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (isSnowing) {
+                for (let i = 0; i < snowflakes.length; i++) {
+                    const flake = snowflakes[i];
+                    ctx.beginPath();
+                    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = flake.color + flake.opacity + ')';
+                    ctx.fill();
+
+                    flake.y += flake.speedY;
+                    flake.x += flake.speedX;
+
+                    if (flake.y > canvas.height) {
+                        flake.y = -5;
+                        flake.x = Math.random() * canvas.width;
+                    }
+                    if (flake.x > canvas.width) flake.x = 0;
+                    if (flake.x < 0) flake.x = canvas.width;
+                }
+            }
+
+            requestAnimationFrame(animateSnow);
+        }
+
+        function toggleSnow() {
+            isSnowing = !isSnowing;
+            const statusText = document.getElementById('snowStatusText');
+            const btn = document.getElementById('toggleSnowBtn');
+            
+            if (isSnowing) {
+                statusText.innerText = "Hóesés: BE";
+                btn.classList.remove('opacity-50');
+            } else {
+                statusText.innerText = "Hóesés: KI";
+                btn.classList.add('opacity-50');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        window.onload = function() {
+            createSnowflakes();
+            animateSnow();
+        };
+    </script>
+</body>
+</html>
