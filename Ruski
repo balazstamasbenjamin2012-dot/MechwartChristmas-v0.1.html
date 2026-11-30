@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RUSKI VIRUS</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #050000;
+    color: #ff1717;
+    font-family: Consolas, monospace;
+    overflow: hidden;
+}
+body:before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        transparent 0px,
+        rgba(255,0,0,.07) 2px,
+        transparent 4px
+    );
+    pointer-events: none;
+}
+.container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+.panel {
+    width: 100%;
+    max-width: 750px;
+    border: 2px solid red;
+    padding: 35px 20px;
+    background: rgba(25,0,0,.9);
+    box-shadow: 0 0 35px red;
+}
+h1 {
+    font-size: clamp(40px, 9vw, 85px);
+    text-shadow: 4px 0 red, -4px 0 darkred;
+    animation: glitch .15s infinite alternate;
+}
+@keyframes glitch {
+    from { transform: translateX(-2px); }
+    to { transform: translateX(2px); }
+}
+.warning {
+    color: white;
+    font-size: 22px;
+    animation: blink 1s infinite;
+}
+@keyframes blink {
+    50% { opacity: .2; }
+}
+.terminal {
+    text-align: left;
+    background: #080000;
+    border: 1px solid #790000;
+    padding: 20px;
+    margin-top: 25px;
+    color: #ff3838;
+    min-height: 140px;
+    line-height: 1.8;
+}
+button {
+    background: #a00000;
+    border: 1px solid red;
+    color: white;
+    padding: 14px 30px;
+    margin-top: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+}
+button:hover {
+    background: red;
+    box-shadow: 0 0 20px red;
+}
+.footer {
+    margin-top: 25px;
+    font-size: 12px;
+    color: #8b4444;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="panel">
+
+<h1>РУССКИЙ</h1>
+<h2>☠ RUSKI VIRUS ☠</h2>
+
+<p class="warning">⚠ СИСТЕМА ЗАХВАЧЕНА ⚠</p>
+
+<p>YOUR SYSTEM IS UNDER ATTACK</p>
+
+<div class="terminal" id="terminal">
+> Initializing Russian protocol...<br>
+> Loading visual simulation...<br>
+> Connection established...<br>
+> SYSTEM STATUS: SIMULATED
+</div>
+
+<button onclick="start()">ЗАПУСТИТЬ</button>
+
+<div class="footer">
+RUSKI CYBER SYSTEM // 2026<br>
+THIS IS ONLY A VISUAL SIMULATION
+</div>
+
+</div>
+</div>
+
+<script>
+const messages = [
+"> Подключение установлено...",
+"> Русский протокол активирован...",
+"> Проверка системы...",
+"> Загрузка красного интерфейса...",
+"> Все системы работают...",
+"> СИМУЛЯЦИЯ ЗАВЕРШЕНА."
+];
+
+function start() {
+    const terminal = document.getElementById("terminal");
+    terminal.innerHTML = "";
+    let i = 0;
+
+    const timer = setInterval(() => {
+        if (i >= messages.length) {
+            clearInterval(timer);
+            return;
+        }
+        terminal.innerHTML += messages[i] + "<br>";
+        i++;
+    }, 700);
+}
+</script>
+</body>
+</html>
